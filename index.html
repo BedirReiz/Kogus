@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>Koğuş Kart</title>
-<meta name="claude:search" content="Türkçe komik kart oyunu. Ortaya bir durum kartı açılır, oyuncular ellerindeki çizimli tepki kartlarından en komiğini atar, hakem birini seçer. Tek telefonla elden ele ya da her oyuncunun kendi telefonuyla, bağlantı kurmadan oynanır. Kareli battaniye üstünde büyük kartlar; meme kart oyunlarına benzer.">
+<meta name="claude:search" content="Türkçe komik kart oyunu. Ortaya bir durum kartı açılır, oyuncular ellerindeki çizimli tepki kartlarından en komiğini atar, kazananı parmakla oylarlar. Tek telefonla elden ele ya da her oyuncunun kendi telefonuyla, bağlantı kurmadan oynanır. Kareli battaniye üstünde büyük kartlar; meme kart oyunlarına benzer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Koğuş Kart">
@@ -125,18 +125,17 @@ const durumCek = () => {
   const k = sira(DURUM.length).filter(i => !g.includes(i)), d = k[Math.random() * k.length | 0]; yaz("kk-durum", [...g, d]); return d;
 };
 const yeniTur = () => {
-  S.masa = []; S.d = durumCek(); S.kalan = karis(sira(S.o.length).filter(i => i !== S.h));
+  S.masa = []; S.d = durumCek(); S.kz = []; S.kalan = karis(sira(S.o.length));
   S.o.forEach(o => { while (o.el.length < EL) o.el.push(cek()); }); S.e = "tur";
 };
 const basla = () => {
-  S = { e: "tur", h: Math.random() * isimler.length | 0, hedef, masa: [], o: isimler.map(ad => ({ ad, p: 0, el: [] })), deste: karis([...sira(TEPKI.length), ...foto.map(f => f.id)]) };
+  S = { e: "tur", hedef, masa: [], o: isimler.map(ad => ({ ad, p: 0, el: [] })), deste: karis([...sira(TEPKI.length), ...foto.map(f => f.id)]) };
   yeniTur();
 };
 /* ---- herkesin telefonu ---- */
 // Bağlantı yok: aynı kod her telefonda aynı karışımı üretir, her oyuncu kendi sırasındaki kartları alır.
 const cokKart = n => { const L = TEPKI.length, q = n * S.n + S.i - 1; return karis(sira(L), rng(S.kod + "k" + (q / L | 0)))[q % L]; };
 const cokDurum = () => karis(sira(DURUM.length), rng(S.kod + "d" + ((S.tur - 1) / DURUM.length | 0)))[(S.tur - 1) % DURUM.length];
-const cokHakem = () => (S.tur - 1) % S.n + 1;
 // kendi fotoğrafların sadece senin eline gelir, yaklaşık üç kartta bir
 const fotoCek = () => {
   S.ff ??= []; const bos = () => foto.filter(f => !S.ff.includes(f.id) && !S.el.includes(f.id));
@@ -154,7 +153,7 @@ const E = {
     <button class="${kayit ? "iki" : ""}" data-a="git" data-v="kur">Tek telefonla oyna</button><button class="iki" data-a="git" data-v="cok">Herkes kendi telefonuyla</button>
     <button class="iki" data-a="git" data-v="giphy">GIPHY: ${gAcik() ? G.mod : "kapalı"}</button>
     <div class="ust"><button class="iki kucuk" style="flex:1" data-a="git" data-v="foto">Kendi fotoğraflarınız${foto.length ? ` (${foto.length})` : ""}</button><button class="iki kucuk" data-a="git" data-v="nasil">Nasıl oynanır</button></div>`,
-  nasil: () => ust() + `<h2>Nasıl oynanır</h2><div class="panel"><p><b>1.</b> Her turda biri hakem olur ve durum kartını yüksek sesle okur.</p><p><b>2.</b> Diğerleri elindeki 6 karttan duruma en komik uyanı gizlice seçer.</p><p><b>3.</b> Kartlar ortada tek tek çevrilir. Hakem en çok güldüğüne puan verir.</p><p><b>4.</b> Hakemlik sıradakine geçer. Hedef puana ilk ulaşan kazanır.</p></div>
+  nasil: () => ust() + `<h2>Nasıl oynanır</h2><div class="panel"><p><b>1.</b> Ortaya bir durum kartı gelir, biri yüksek sesle okur.</p><p><b>2.</b> Herkes elindeki 6 karttan duruma en komik uyanı gizlice seçer.</p><p><b>3.</b> Kartlar ortada tek tek çevrilir. Üçe kadar sayın, herkes aynı anda en komik kartı parmağıyla göstersin.</p><p><b>4.</b> En çok parmak alan kart puanı kapar. Kendi kartını göstermek yasak. Hedef puana ilk ulaşan kazanır.</p></div>
     <div class="panel"><p><b>Tek telefonla:</b> Telefon elden ele dolaşır, sonra ortaya konur ve ortak masa olur. 3 ile 12 kişi.</p><p><b>Herkes kendi telefonuyla:</b> Hepiniz aynı kodu yazarsınız. Seçtiğin kart bütün ekranı kaplar, telefonunu kart gibi ortaya koyarsın. İnternet ve bluetooth gerekmez.</p></div>`,
   giphy: () => ust() + `<h2>GIPHY kartları</h2><p>İnternet varken eline GIPHY'den kartlar gelir, istersen GIF arayıp atarsın.</p>
     <form class="panel" id="gform"><label>API anahtarı<input type="text" id="gkey" value="${esc(G.key)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Anahtarı buraya yapıştır"></label><button>Kaydet ve dene</button>${uyari ? `<p role="status">${esc(uyari)}</p>` : ""}<p>Anahtar sadece bu telefonda kalır. <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener">Anahtar al</a></p></form>
@@ -166,24 +165,24 @@ const E = {
     ${isimler.map((a, i) => `<div class="sat"><span>${esc(a)}</span><button type="button" class="kucuk" data-a="isil" data-v="${i}">Çıkar</button></div>`).join("")}${uyari ? `<p>${esc(uyari)}</p>` : ""}</form>
     <div class="panel"><div class="sat"><span>Kaç puanda biter?</span><div class="say"><button data-a="hedef" data-v="-1" aria-label="Azalt">−</button><b>${hedef}</b><button data-a="hedef" data-v="1" aria-label="Artır">+</button></div></div></div>
     <button data-a="basla" ${isimler.length < 3 ? "disabled" : ""}>${isimler.length < 3 ? "En az 3 kişi ekle" : "Oyuna başla"}</button>`,
-  tur: () => ust(`<b>Hakem: ${esc(S.o[S.h].ad)}</b>`) + `<div class="ic"><div class="buyuk">${durumHtml(S.d)}</div></div><button data-a="git" data-v="sira">Herkes okudu, kartları seçelim</button>`,
+  tur: () => ust(`<b>Biri yüksek sesle okusun</b>`) + `<div class="ic"><div class="buyuk">${durumHtml(S.d)}</div></div><button data-a="git" data-v="sira">Herkes okudu, kartları seçelim</button>`,
   sira: () => ust() + `<div class="ic orta"><p>Telefonu ver, kimse bakmasın</p><h1>${esc(S.o[S.kalan[0]].ad)}</h1><p>${S.masa.length} kart atıldı, ${S.kalan.length} kişi kaldı</p></div><button data-a="git" data-v="elde">Telefon bende, kartlarımı aç</button>`,
   elde: () => { const o = S.o[S.kalan[0]]; return ust(`<b>${esc(o.ad)}</b>`) + `<div class="panel"><b>${esc(DURUM[S.d])}</b></div><div class="el">${o.el.map(k => kartHtml(k, `data-a="bak" data-v="${k}"`)).join("")}</div><p class="orta">Büyütmek için karta dokun.</p>${araDugme()}${imza()}`; },
-  masa: () => { const hep = S.masa.every(m => m.a); return ust(`<b>Hakem: ${esc(S.o[S.h].ad)}</b>`) + `<div class="durumust">${durumHtml(S.d)}</div><p class="orta">${hep ? "Hakem, en komik karta dokun." : "Telefonu ortaya koyun, kartları tek tek çevirin."}</p><div class="masa">${S.masa.map((m, i) => { const s = `data-a="masak" data-v="${i}" style="rotate:${[-2, 1.5, -1, 2.5][i % 4]}deg;animation-delay:${i * .09}s"`; return m.a ? kartHtml(m.k, s) : arkaHtml(s); }).join("")}</div>${imza()}`; },
-  kazan: () => { const m = S.masa[S.kz], o = S.o[m.o], bit = o.p >= S.hedef, mx = Math.max(S.hedef, 1); return ust() + `<div class="orta"><h2>${esc(o.ad)} ${bit ? "oyunu kazandı" : "turu aldı"}</h2></div><div class="ust" style="align-items:stretch">${durumHtml(S.d)}${kartHtml(m.k)}</div><div class="panel">${[...S.o].sort((a, b) => b.p - a.p).map(x => `<div class="puan"><div class="sat"><span>${esc(x.ad)}</span><b>${x.p}</b></div><i style="width:${Math.max(2, 100 * x.p / mx)}%"></i></div>`).join("")}</div>` + (bit ? `<button data-a="basla">Aynı kadroyla yeniden</button>` : `<button data-a="tur+">Sonraki tur</button>`) + imza(); },
+  masa: () => { const hep = S.masa.every(m => m.a); S.kz = [].concat(S.kz ?? []); return ust() + (hep ? `<div class="panel orta"><b>${esc(DURUM[S.d])}</b></div>` : `<div class="durumust">${durumHtml(S.d)}</div>`) + `<p class="orta">${hep ? "Üçe kadar sayın, herkes en komik kartı göstersin! En çok parmak alana dokunun. Berabereyse ikisini de seçin." : "Telefonu ortaya koyun, kartları tek tek çevirin."}</p><div class="masa" ${hep && S.masa.length > 4 ? 'style="grid-template-columns:repeat(3,1fr)"' : ""}>${S.masa.map((m, i) => { const s = `data-a="masak" data-v="${i}" style="rotate:${[-2, 1.5, -1, 2.5][i % 4]}deg;animation-delay:${i * .09}s"`; return m.a ? kartHtml(m.k, s, S.kz.includes(i) ? "sec" : "") : arkaHtml(s); }).join("")}</div>${hep ? `<button data-a="sec" ${S.kz.length ? "" : "disabled"}>${S.kz.length > 1 ? "Berabere, hepsine puan ver" : "Kazanan bu"}</button>` : ""}${imza()}`; },
+  kazan: () => { const kz = [].concat(S.kz), bit = S.o.some(o => o.p >= S.hedef), adlar = (bit ? S.o.filter(o => o.p >= S.hedef) : kz.map(i => S.o[S.masa[i].o])).map(o => esc(o.ad)).join(" ve "), mx = Math.max(S.hedef, 1); return ust() + `<div class="orta"><h2>${adlar} ${bit ? "oyunu kazandı" : "turu aldı"}</h2></div><div class="masa" style="grid-template-columns:1fr 1fr">${durumHtml(S.d)}${kz.map(i => kartHtml(S.masa[i].k)).join("")}</div><div class="panel">${[...S.o].sort((a, b) => b.p - a.p).map(x => `<div class="puan"><div class="sat"><span>${esc(x.ad)}</span><b>${x.p}</b></div><i style="width:${Math.max(2, 100 * x.p / mx)}%"></i></div>`).join("")}</div>` + (bit ? `<button data-a="basla">Aynı kadroyla yeniden</button>` : `<button data-a="tur+">Sonraki tur</button>`) + imza(); },
   cok: () => ust() + `<h2>Herkes kendi telefonuyla</h2><p>Aynı kodu ve aynı kişi sayısını yazın. Herkesin numarası farklı olsun.</p><div class="panel"><label>Ortak kod<input type="text" id="kod" maxlength="8" value="${esc(F.code)}" placeholder="Örnek: ranza7" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"></label>
     <div class="sat"><span>Kaç kişisiniz?</span><div class="say"><button data-a="fn" data-v="-1" aria-label="Azalt">−</button><b>${F.n}</b><button data-a="fn" data-v="1" aria-label="Artır">+</button></div></div>
     <div class="sat"><span>Senin numaran</span><div class="say"><button data-a="fi" data-v="-1" aria-label="Azalt">−</button><b>${F.i}</b><button data-a="fi" data-v="1" aria-label="Artır">+</button></div></div>${uyari ? `<p>${esc(uyari)}</p>` : ""}</div><button data-a="cbasla">Kartlarımı dağıt</button>`,
-  coyun: () => { const h = cokHakem(); return ust(`<b>Tur ${S.tur}, puanın ${S.p}</b>`) + `<div class="durumust">${durumHtml(cokDurum())}</div>` + (h === S.i ? `<div class="panel orta"><b>Bu turun hakemi sensin.</b><p>Durumu yüksek sesle oku. Herkes telefonunu ortaya koyunca çevirt ve en komiğini seç.</p></div>` : `<p class="orta">Hakem ${h} numara. En komik kartını seç.</p><div class="el">${S.el.map(k => kartHtml(k, `data-a="bak" data-v="${k}"`)).join("")}</div>${araDugme()}`) + imza() + `<button class="${h === S.i ? "" : "iki"}" data-a="csonra">Tur bitti, sonraki tur</button>`; },
+  coyun: () => ust(`<b>Tur ${S.tur}, puanın ${S.p}</b>`) + `<div class="durumust">${durumHtml(cokDurum())}</div><p class="orta">Biri yüksek sesle okusun, sen en komik kartını seç.</p><div class="el">${S.el.map(k => kartHtml(k, `data-a="bak" data-v="${k}"`)).join("")}</div>${araDugme()}${imza()}<button class="iki" data-a="csonra">Bu turu geç</button>`,
   catildi: () => "",
 };
 const perde = () => {
-  if (S.e === "catildi") return `<div class="perde tam">${S.acik ? kartHtml(S.at, 'data-a="cbitti"', "", true) : arkaHtml('data-a="cac"')}<p>${S.acik ? "Tur bitince karta dokun." : "Telefonu ortaya koy, hakem deyince dokun."}</p>${imza()}</div>`;
+  if (S.e === "catildi") return `<div class="perde tam">${S.acik ? kartHtml(S.at, 'data-a="cbitti"', "", true) : arkaHtml('data-a="cac"')}<p>${S.acik ? "Üçe kadar sayın, en komik kartı gösterin. Oylama bitince karta dokun." : "Telefonu ortaya koy. Herkes koyunca sırayla çevirin."}</p>${imza()}</div>`;
   if (!secili) return "";
   if (secili.tur === "cik") return `<div class="perde"><div class="panel orta"><h2>Oyundan çıkılsın mı?</h2><p>Oyun kaydedilir, ana ekrandan devam edebilirsin.</p><button data-a="cikevet">Çık</button><button class="iki" data-a="kapat">Oyuna dön</button></div></div>`;
-  if (secili.tur === "kazandi") return `<div class="perde"><div class="panel orta"><h2>Hakem seni mi seçti?</h2><button data-a="cp" data-v="1">Evet, puan benim</button><button class="iki" data-a="cp" data-v="0">Hayır</button></div></div>`;
+  if (secili.tur === "kazandi") return `<div class="perde"><div class="panel orta"><h2>En çok parmağı sen mi aldın?</h2><button data-a="cp" data-v="1">Evet, puan benim</button><button class="iki" data-a="cp" data-v="0">Hayır</button></div></div>`;
   if (secili.tur === "ara") return `<div class="perde ara"><form class="sat" id="gara"><input type="text" id="gq" maxlength="50" value="${esc(secili.q)}" placeholder="Search GIPHY" aria-label="GIPHY'de ara" autocomplete="off"><button class="kucuk">Ara</button></form>${secili.m ? `<p class="orta" role="status">${esc(secili.m)}</p>` : ""}<div class="el">${secili.l.map(k => kartHtml(k, `data-a="bak" data-v="${esc(k)}"`)).join("")}</div>${imza()}<button class="iki" data-a="kapat">Elime dön</button></div>`;
-  return `<div class="perde">${kartHtml(secili.k, "", "", true)}<button data-a="${secili.a}">${secili.y}</button><button class="iki" data-a="kapat">Geri</button></div>`;
+  return `<div class="perde">${kartHtml(secili.k, "", "", true)}<button data-a="${secili.a}">${secili.y}</button>${secili.a === "kapat" ? "" : `<button class="iki" data-a="kapat">Geri</button>`}</div>`;
 };
 const oyunda = () => S.o || S.kod;
 const ciz = () => {
@@ -196,10 +195,11 @@ let kilit; const uyanik = () => { if (!document.hidden) navigator.wakeLock?.requ
 
 // oyun başlamadan GIPHY kartlarını getir; gelmezse çizimli kartlarla başlar
 let mesgul = false;
+const sabit = () => document.querySelectorAll(".masa .k").forEach(k => k.style.animation = "none"); // çevirirken kartlar yeniden düşmesin
 const bekle = async () => { if (!gAcik()) return; mesgul = true; $("#ust").innerHTML = `<div class="perde" role="status"><h2>GIPHY kartları geliyor</h2></div>`; try { await havuzDoldur(); } catch (e) { $("#ust").innerHTML = `<div class="perde orta" role="status"><h2>GIPHY kartları gelmedi</h2><p>${esc(e.message)} Çizimli kartlarla başlıyoruz.</p></div>`; await new Promise(r => setTimeout(r, 2200)); } mesgul = false; };
 const A = {
   git: v => git(v), devam: () => { S = kayit; secili = null; ciz(); uyanik(); gifGeri(); havuzDoldur().catch(() => {}); },
-  kapat: () => { secili = secili?.geri || null; ciz(); },
+  kapat: () => { secili = secili?.geri || null; ciz(); if (S.masa?.some(m => m.a)) sabit(); },
   cik: () => { if (oyunda()) { secili = { tur: "cik" }; ciz(); } else { S = { e: "ana" }; git("ana"); } },
   cikevet: () => { if (S.e === "elde") S.e = "sira"; yaz("kk-oyun", S); kayit = S; S = { e: "ana" }; git("ana"); },
   isil: v => { isimler.splice(v, 1); yaz("kk-isim", isimler); uyari = ""; ciz(); },
@@ -214,11 +214,13 @@ const A = {
   },
   masak: v => {
     const m = S.masa[v];
-    if (!m.a) { m.a = 1; ciz(); document.querySelectorAll(".masa .k").forEach(k => k.style.animation = "none"); }
-    else { secili = { k: m.k, a: "sec", y: "Bu turun en komiği bu", i: +v }; if (!S.masa.every(x => x.a)) secili.a = "kapat", secili.y = "Tamam, diğerlerini çevir"; ciz(); }
+    if (!m.a) { m.a = 1; secili = { k: m.k, a: "kapat", y: S.masa.every(x => x.a) ? "Oylamaya geç" : "Sıradaki kart" }; }
+    else if (!S.masa.every(x => x.a)) secili = { k: m.k, a: "kapat", y: "Tamam" };
+    else { v = +v; S.kz = S.kz.includes(v) ? S.kz.filter(x => x !== v) : [...S.kz, v]; }
+    ciz(); sabit();
   },
-  sec: () => { S.kz = secili.i; S.o[S.masa[S.kz].o].p++; git("kazan"); },
-  "tur+": () => { S.h = (S.h + 1) % S.o.length; yeniTur(); git("tur"); },
+  sec: () => { S.kz.forEach(i => S.o[S.masa[i].o].p++); git("kazan"); },
+  "tur+": () => { yeniTur(); git("tur"); },
   fsil: async v => { try { await dbIs("readwrite", s => s.delete(v)); foto = foto.filter(f => f.id !== v); } catch { uyari = "Silinemedi."; } ciz(); },
   fn: v => { F.n = Math.min(12, Math.max(3, F.n + +v)); F.i = Math.min(F.i, F.n); ciz(); },
   fi: v => { F.i = Math.min(F.n, Math.max(1, F.i + +v)); ciz(); },
