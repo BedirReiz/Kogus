@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Koğuş Kart</title>
+<meta name="claude:search" content="Türkçe komik kart oyunu. Ortaya bir durum kartı açılır, oyuncular ellerindeki çizimli tepki kartlarından en komiğini atar, hakem birini seçer. Tek telefonla elden ele ya da her oyuncunun kendi telefonuyla, bağlantı kurmadan oynanır. Kareli battaniye üstünde büyük kartlar; meme kart oyunlarına benzer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Koğuş Kart">
+<meta name="theme-color" content="#a3241f">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Baloo;src:url(fonts/latin.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Baloo;src:url(fonts/latin-ext.woff2) format("woff2");font-weight:700;unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+:root{color-scheme:light;--ink:#1d1320;--sari:#ffd23f;--krem:#fff8ea;--kir:#a3241f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--kir)}
+body{margin:0;color:var(--krem);font:17px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,#0003 0 34px,transparent 34px 96px,#ffd23f38 96px 100px,transparent 100px 130px),repeating-linear-gradient(0deg,#0003 0 34px,transparent 34px 96px,#ffd23f38 96px 100px,transparent 100px 130px),var(--kir)}
+#app{max-width:560px;min-height:100dvh;margin:auto;display:flex;flex-direction:column;gap:14px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+h1,h2,.k,button,.b{font-family:Baloo,system-ui,sans-serif;font-weight:700}
+h1{font-size:52px;line-height:.95;margin:0}h2{font-size:32px;line-height:1.08;margin:0}p{margin:0}
+.orta{text-align:center}.ic{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px}
+button,.b{font-size:20px;line-height:1.15;border:0;border-radius:14px;min-height:54px;padding:12px 18px;background:var(--sari);color:var(--ink);cursor:pointer;width:100%;box-shadow:0 4px 0 #0005}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.iki{background:var(--krem)}.kucuk{width:auto;min-height:44px;font-size:16px;padding:8px 14px}
+.ust{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.panel{background:var(--krem);color:var(--ink);border-radius:18px;padding:16px;display:grid;gap:12px}
+.sat{display:flex;gap:8px;align-items:center;justify-content:space-between}.sat>span{flex:1;overflow-wrap:anywhere}
+input[type=text]{font:17px system-ui;width:100%;min-height:50px;border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+.say{display:flex;align-items:center;gap:10px}.say button{width:46px;padding:0;min-height:46px}.say b{min-width:2ch;text-align:center;font-size:22px}
+.k.gk{background:var(--ink)}.k img.gif{object-fit:contain}.imza{font-size:14px;font-weight:700}
+.mod{background:#eadfca;box-shadow:none}.mod[aria-pressed=true]{background:var(--ink);color:var(--sari)}.panel a{color:#a3241f}
+.perde.ara{justify-content:flex-start}.ara>*{flex:none;width:100%;max-width:528px!important}.perde.ara .el .k{width:100%}
+.fs[type=text]{margin-top:8px;font-size:16px;min-height:44px;padding:6px 8px}
+/* kartlar */
+.k{position:relative;aspect-ratio:5/7;border-radius:7%/5%;overflow:hidden;background:#fff;color:var(--ink);box-shadow:0 3px 10px #0007;container-type:inline-size;display:block;width:100%;padding:0;border:0;min-height:0;text-align:center}
+.k svg,.k img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.k .soz{position:absolute;inset:auto 5% 5%;font-size:11.5cqw;line-height:1.02;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 3px #000,0 0 3px #000,0 2px 5px #000;text-wrap:balance;overflow-wrap:anywhere}
+.k.durum{background:var(--ink);color:var(--ink)}.durum .yazi{position:absolute;inset:34% 9% 6%;display:grid;place-items:center;font-size:10.6cqw;line-height:1.08;text-wrap:balance}
+.k.arka{background:#d8412f;border:5px solid var(--krem)}
+.k.arka b{position:absolute;inset:auto 0 7%;color:var(--sari);font-size:12cqw}
+.el{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.sec{outline:5px solid var(--sari);outline-offset:0}
+.masa{position:relative;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.masa .k{animation:at .35s backwards}
+@keyframes at{from{transform:translateY(-70vh) rotate(40deg)}}
+.yelp{position:relative;height:min(82vw,400px);margin-top:4px}
+.yelp .k{position:absolute;width:min(46vw,215px);left:50%;top:50%}
+.buyuk{width:min(100%,calc((100dvh - 250px)*5/7));margin:auto}
+.perde{position:fixed;inset:0;z-index:9;background:#1d1320f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));overflow:auto}
+.perde .k{width:min(100%,430px,calc((100dvh - 190px)*5/7))}.perde>button,.perde .panel{max-width:430px;width:100%}
+.tam .k{width:min(100vw - 24px,calc((100dvh - 90px)*5/7));max-width:none}
+.puan i{display:block;height:12px;border-radius:6px;background:#d8412f}.puan{display:grid;gap:3px}
+@media(max-height:700px){.durumust{max-width:170px}}.durumust{width:min(62%,230px);margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main id="app"></main><div id="ust"></div>
+<script src="kartlar.js"></script><script src="cizim.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), app = $("#app"), EL = 6;
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt() + ";");
+const oku = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
+const yaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let isimler = oku("kk-isim", []), hedef = oku("kk-hedef", 5), foto = [], secili = null, uyari = "", F = { code: "", n: 4, i: 1 };
+let S = { e: "ana" }, kayit = oku("kk-oyun", null);
+
+/* ---- fotoğraf deposu ---- */
+const db = new Promise((r, j) => { try { const q = indexedDB.open("kogus-kart", 1); q.onupgradeneeded = () => q.result.createObjectStore("f", { keyPath: "id" }); q.onsuccess = () => r(q.result); q.onerror = j; } catch (e) { j(e); } });
+db.catch(() => {});
+const dbIs = async (tur, f) => { const t = (await db).transaction("f", tur), q = f(t.objectStore("f")); return new Promise((r, j) => { t.oncomplete = () => r(q.result); t.onerror = t.onabort = () => j(t.error); }); };
+dbIs("readonly", s => s.getAll()).then(a => { foto = a; if (S.e === "ana" || S.e === "foto") ciz(); }).catch(() => {});
+
+/* ---- GIPHY ----
+   Kural gereği GIF'ler ve adresleri saklanmaz, sadece açık sayfanın belleğinde durur. Kayıtta yalnız GIF numarası kalır. */
+let G = { key: "", mod: "hareketli", ...oku("kk-giphy", {}) }, havuz = [];
+const GM = new Map(), gAcik = () => G.key && G.mod !== "kapali";
+const ARAMA = ["komik tepki", "şaşkın", "kahkaha", "ağlamak", "sinirli", "utanç", "dans", "uykulu", "komik kedi", "komik köpek", "hayır", "alkış", "korku", "facepalm", "awkward", "confused", "shocked", "funny reaction", "eating", "running away"];
+const giphy = async (yol, par) => {
+  const kes = new AbortController(), z = setTimeout(() => kes.abort(), 9000); let c;
+  try { c = await fetch(`https://api.giphy.com/v1/gifs${yol}?` + new URLSearchParams({ api_key: G.key, rating: "pg", ...par }), { signal: kes.signal }); if (c.ok) c = { ok: 1, j: await c.json() }; }
+  catch { throw Error(/claude/.test(location.hostname) ? "GIPHY bu önizleme sayfasında açılmaz, oyunun kendi sitesinde çalışır." : "GIPHY'ye ulaşılamadı. İnterneti kontrol et."); }
+  finally { clearTimeout(z); }
+  if (!c.ok) throw Error(c.status === 429 ? "Saatlik GIPHY sınırı doldu. Biraz sonra tekrar dene." : c.status === 401 || c.status === 403 ? "GIPHY bu anahtarı kabul etmedi." : "GIPHY şu an cevap vermiyor.");
+  return (c.j.data || []).filter(g => g.images?.fixed_width?.url).map(g => { const id = "g:" + g.id, m = g.images; GM.set(id, { ad: g.title || "GIF", h: m.fixed_width.webp || m.fixed_width.url, s: (m.fixed_width_still || m.fixed_width).url, bh: (m.downsized || m.fixed_width).url, bs: (m.downsized_still || m.fixed_width_still || m.fixed_width).url }); return id; });
+};
+let dolduruyor = null;
+const havuzDoldur = () => !gAcik() || havuz.length > 12 ? Promise.resolve() : dolduruyor ??= giphy("/search", { q: ARAMA[Math.random() * ARAMA.length | 0], limit: 50, offset: Math.random() * 60 | 0, lang: "tr" })
+  .then(a => { havuz.push(...karis(a.filter(x => !havuz.includes(x)))); }).finally(() => dolduruyor = null);
+const gifCek = () => { if (!gAcik() || !havuz.length || Math.random() < .4) return null; const k = havuz.pop(); havuzDoldur().catch(() => {}); return k; };
+const gifGeri = async () => {
+  const ids = [...new Set([...(S.el || []), S.at, ...(S.o || []).flatMap(o => o.el), ...(S.masa || []).map(m => m.k)])].filter(x => String(x).startsWith("g:") && !GM.has(x)).map(x => x.slice(2));
+  if (ids.length && G.key) try { await giphy("", { ids: ids.join() }); ciz(); } catch {}
+};
+const imza = () => gAcik() ? `<p class="orta imza">Powered By GIPHY</p>` : "";
+const araDugme = () => gAcik() ? `<button class="iki" data-a="ara">GIPHY'de kart ara</button>` : "";
+
+/* ---- kartlar ---- */
+const kartHtml = (id, ek = "", cls = "", buyuk = false) => {
+  if (String(id).startsWith("g:")) {
+    const g = GM.get(id), d = G.mod !== "hareketsiz", ic = g ? `<img class="gif" src="${esc(buyuk ? d ? g.bh : g.bs : d ? g.h : g.s)}" alt="${esc(g.ad)}">` : `<span class="soz">GIF yüklenemedi</span>`;
+    return ek ? `<button class="k gk ${cls}" ${ek}>${ic}</button>` : `<div class="k gk ${cls}">${ic}</div>`;
+  }
+  const t = typeof id === "string", k = t ? foto.find(f => f.id === id) : TEPKI[id];
+  const ic = !k ? `<span class="soz">Bu fotoğraf silinmiş</span>` : (t ? `<img src="${k.src}" alt="">` : cizKart(k)) + (k.t ? `<span class="soz">${esc(k.t)}</span>` : "");
+  return ek ? `<button class="k ${cls}" ${ek}>${ic}</button>` : `<div class="k ${cls}">${ic}</div>`;
+};
+const huzme = `<svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M43 17 57 17 104 52V144H-4V52Z" fill="#ffd23f"/><path d="M42 2H58V10L62 18H38L42 10Z" fill="#d8412f"/><circle cx="50" cy="7" r="1.8" fill="#fff8ea"/><path d="M14 10l1.4 3 3 1.4-3 1.4L14 19l-1.4-3.2-3-1.4 3-1.4ZM84 18l1.2 2.6 2.6 1.2-2.6 1.2L84 26l-1.2-3-2.6-1.2 2.6-1.2Z" fill="#fff8ea"/></svg>`;
+const durumHtml = i => `<div class="k durum">${huzme}<span class="yazi">${esc(DURUM[i])}</span></div>`;
+const arkaHtml = ek => `<button class="k arka" ${ek}><svg viewBox="-20 -60 240 336" aria-hidden="true">${cizKarakter({ c: "hayalet", e: "yan", m: "gul" })}</svg><b>Çevir</b></button>`;
+
+/* ---- karıştırma ---- */
+const rng = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(), 16777619); return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const karis = (a, r = Math.random) => { a = [...a]; for (let i = a.length; i > 1;) { const j = r() * i-- | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sira = n => [...Array(n).keys()];
+
+/* ---- tek telefon ---- */
+const cek = () => {
+  const g = gifCek(); if (g) return g;
+  if (!S.deste.length) { const el = new Set(S.o.flatMap(o => o.el).concat(S.masa.map(m => m.k))); S.deste = karis([...sira(TEPKI.length), ...foto.map(f => f.id)].filter(x => !el.has(x))); }
+  return S.deste.pop();
+};
+const durumCek = () => {
+  // aynı durumlar kampta ertesi gece tekrar gelmesin
+  let g = oku("kk-durum", []); if (g.length >= DURUM.length) g = [];
+  const k = sira(DURUM.length).filter(i => !g.includes(i)), d = k[Math.random() * k.length | 0]; yaz("kk-durum", [...g, d]); return d;
+};
+const yeniTur = () => {
+  S.masa = []; S.d = durumCek(); S.kalan = karis(sira(S.o.length).filter(i => i !== S.h));
+  S.o.forEach(o => { while (o.el.length < EL) o.el.push(cek()); }); S.e = "tur";
+};
+const basla = () => {
+  S = { e: "tur", h: Math.random() * isimler.length | 0, hedef, masa: [], o: isimler.map(ad => ({ ad, p: 0, el: [] })), deste: karis([...sira(TEPKI.length), ...foto.map(f => f.id)]) };
+  yeniTur();
+};
+/* ---- herkesin telefonu ---- */
+// Bağlantı yok: aynı kod her telefonda aynı karışımı üretir, her oyuncu kendi sırasındaki kartları alır.
+const cokKart = n => { const L = TEPKI.length, q = n * S.n + S.i - 1; return karis(sira(L), rng(S.kod + "k" + (q / L | 0)))[q % L]; };
+const cokDurum = () => karis(sira(DURUM.length), rng(S.kod + "d" + ((S.tur - 1) / DURUM.length | 0)))[(S.tur - 1) % DURUM.length];
+const cokHakem = () => (S.tur - 1) % S.n + 1;
+// kendi fotoğrafların sadece senin eline gelir, yaklaşık üç kartta bir
+const fotoCek = () => {
+  S.ff ??= []; const bos = () => foto.filter(f => !S.ff.includes(f.id) && !S.el.includes(f.id));
+  if (!bos().length) S.ff = []; const b = bos(); if (!b.length || Math.random() > .35) return null;
+  const f = b[Math.random() * b.length | 0].id; S.ff.push(f); return f;
+};
+const cokDoldur = () => { while (S.el.length < EL) S.el.push(fotoCek() ?? gifCek() ?? cokKart(S.c++)); };
+
+/* ---- ekranlar ---- */
+const ust = (sag = "") => `<div class="ust"><button class="kucuk iki" data-a="cik">Çık</button>${sag}</div>`;
+const vitrin = () => `<div class="yelp">${[[3, -76, -44, -13], [17, -22, -58, 9], [9, -92, -30, -5]].map(([k, x, y, r]) => kartHtml(k).replace('class="k "', `class="k" style="transform:translate(${x}%,${y}%) rotate(${r}deg)"`)).join("")}</div>`;
+const E = {
+  ana: () => `<div class="orta" style="padding-top:8px"><h1>Koğuş Kart</h1><p style="margin-top:8px">Ortaya durum gelir, en komik kartı atan kazanır.</p></div>${vitrin()}
+    ${kayit ? `<button data-a="devam">Kaldığın yerden devam et</button>` : ""}
+    <button class="${kayit ? "iki" : ""}" data-a="git" data-v="kur">Tek telefonla oyna</button><button class="iki" data-a="git" data-v="cok">Herkes kendi telefonuyla</button>
+    <button class="iki" data-a="git" data-v="giphy">GIPHY: ${gAcik() ? G.mod : "kapalı"}</button>
+    <div class="ust"><button class="iki kucuk" style="flex:1" data-a="git" data-v="foto">Kendi fotoğraflarınız${foto.length ? ` (${foto.length})` : ""}</button><button class="iki kucuk" data-a="git" data-v="nasil">Nasıl oynanır</button></div>`,
+  nasil: () => ust() + `<h2>Nasıl oynanır</h2><div class="panel"><p><b>1.</b> Her turda biri hakem olur ve durum kartını yüksek sesle okur.</p><p><b>2.</b> Diğerleri elindeki 6 karttan duruma en komik uyanı gizlice seçer.</p><p><b>3.</b> Kartlar ortada tek tek çevrilir. Hakem en çok güldüğüne puan verir.</p><p><b>4.</b> Hakemlik sıradakine geçer. Hedef puana ilk ulaşan kazanır.</p></div>
+    <div class="panel"><p><b>Tek telefonla:</b> Telefon elden ele dolaşır, sonra ortaya konur ve ortak masa olur. 3 ile 12 kişi.</p><p><b>Herkes kendi telefonuyla:</b> Hepiniz aynı kodu yazarsınız. Seçtiğin kart bütün ekranı kaplar, telefonunu kart gibi ortaya koyarsın. İnternet ve bluetooth gerekmez.</p></div>`,
+  giphy: () => ust() + `<h2>GIPHY kartları</h2><p>İnternet varken eline GIPHY'den kartlar gelir, istersen GIF arayıp atarsın.</p>
+    <form class="panel" id="gform"><label>API anahtarı<input type="text" id="gkey" value="${esc(G.key)}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Anahtarı buraya yapıştır"></label><button>Kaydet ve dene</button>${uyari ? `<p role="status">${esc(uyari)}</p>` : ""}<p>Anahtar sadece bu telefonda kalır. <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener">Anahtar al</a></p></form>
+    <div class="panel"><b>Kartlar nasıl görünsün?</b>${[["hareketli", "Hareketli"], ["hareketsiz", "Hareketsiz"], ["kapali", "GIPHY kapalı"]].map(([v, a]) => `<button class="mod" data-a="gmod" data-v="${v}" aria-pressed="${G.mod === v}">${a}</button>`).join("")}</div>`,
+  foto: () => ust() + `<h2>Kendi fotoğraflarınız</h2><p>Galeriden istediğin kadar fotoğraf ya da GIF seç, sonra altlarına söz yaz. GIF hareketsiz karta dönüşür. Hepsi sadece bu telefonda kalır.</p>
+    <div class="panel"><label class="b orta" style="display:grid;place-items:center">Galeriden seç<input type="file" id="dosya" accept="image/*" multiple hidden></label>${uyari ? `<p>${esc(uyari)}</p>` : ""}</div>
+    <div class="el">${foto.map(f => `<div>${kartHtml(f.id)}<input type="text" class="fs" data-f="${f.id}" maxlength="60" value="${esc(f.t)}" placeholder="Söz yaz" aria-label="Kartın sözü"><button class="kucuk iki" style="width:100%;margin-top:8px" data-a="fsil" data-v="${f.id}">Sil</button></div>`).join("")}</div>`,
+  kur: () => ust() + `<h2>Kimler oynuyor?</h2><form class="panel" id="ekle"><div class="sat"><input type="text" id="ad" maxlength="16" placeholder="İsim yaz" aria-label="İsim" autocomplete="off"><button class="kucuk">Ekle</button></div>
+    ${isimler.map((a, i) => `<div class="sat"><span>${esc(a)}</span><button type="button" class="kucuk" data-a="isil" data-v="${i}">Çıkar</button></div>`).join("")}${uyari ? `<p>${esc(uyari)}</p>` : ""}</form>
+    <div class="panel"><div class="sat"><span>Kaç puanda biter?</span><div class="say"><button data-a="hedef" data-v="-1" aria-label="Azalt">−</button><b>${hedef}</b><button data-a="hedef" data-v="1" aria-label="Artır">+</button></div></div></div>
+    <button data-a="basla" ${isimler.length < 3 ? "disabled" : ""}>${isimler.length < 3 ? "En az 3 kişi ekle" : "Oyuna başla"}</button>`,
+  tur: () => ust(`<b>Hakem: ${esc(S.o[S.h].ad)}</b>`) + `<div class="ic"><div class="buyuk">${durumHtml(S.d)}</div></div><button data-a="git" data-v="sira">Herkes okudu, kartları seçelim</button>`,
+  sira: () => ust() + `<div class="ic orta"><p>Telefonu ver, kimse bakmasın</p><h1>${esc(S.o[S.kalan[0]].ad)}</h1><p>${S.masa.length} kart atıldı, ${S.kalan.length} kişi kaldı</p></div><button data-a="git" data-v="elde">Telefon bende, kartlarımı aç</button>`,
+  elde: () => { const o = S.o[S.kalan[0]]; return ust(`<b>${esc(o.ad)}</b>`) + `<div class="panel"><b>${esc(DURUM[S.d])}</b></div><div class="el">${o.el.map(k => kartHtml(k, `data-a="bak" data-v="${k}"`)).join("")}</div><p class="orta">Büyütmek için karta dokun.</p>${araDugme()}${imza()}`; },
+  masa: () => { const hep = S.masa.every(m => m.a); return ust(`<b>Hakem: ${esc(S.o[S.h].ad)}</b>`) + `<div class="durumust">${durumHtml(S.d)}</div><p class="orta">${hep ? "Hakem, en komik karta dokun." : "Telefonu ortaya koyun, kartları tek tek çevirin."}</p><div class="masa">${S.masa.map((m, i) => { const s = `data-a="masak" data-v="${i}" style="rotate:${[-2, 1.5, -1, 2.5][i % 4]}deg;animation-delay:${i * .09}s"`; return m.a ? kartHtml(m.k, s) : arkaHtml(s); }).join("")}</div>${imza()}`; },
+  kazan: () => { const m = S.masa[S.kz], o = S.o[m.o], bit = o.p >= S.hedef, mx = Math.max(S.hedef, 1); return ust() + `<div class="orta"><h2>${esc(o.ad)} ${bit ? "oyunu kazandı" : "turu aldı"}</h2></div><div class="ust" style="align-items:stretch">${durumHtml(S.d)}${kartHtml(m.k)}</div><div class="panel">${[...S.o].sort((a, b) => b.p - a.p).map(x => `<div class="puan"><div class="sat"><span>${esc(x.ad)}</span><b>${x.p}</b></div><i style="width:${Math.max(2, 100 * x.p / mx)}%"></i></div>`).join("")}</div>` + (bit ? `<button data-a="basla">Aynı kadroyla yeniden</button>` : `<button data-a="tur+">Sonraki tur</button>`) + imza(); },
+  cok: () => ust() + `<h2>Herkes kendi telefonuyla</h2><p>Aynı kodu ve aynı kişi sayısını yazın. Herkesin numarası farklı olsun.</p><div class="panel"><label>Ortak kod<input type="text" id="kod" maxlength="8" value="${esc(F.code)}" placeholder="Örnek: ranza7" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"></label>
+    <div class="sat"><span>Kaç kişisiniz?</span><div class="say"><button data-a="fn" data-v="-1" aria-label="Azalt">−</button><b>${F.n}</b><button data-a="fn" data-v="1" aria-label="Artır">+</button></div></div>
+    <div class="sat"><span>Senin numaran</span><div class="say"><button data-a="fi" data-v="-1" aria-label="Azalt">−</button><b>${F.i}</b><button data-a="fi" data-v="1" aria-label="Artır">+</button></div></div>${uyari ? `<p>${esc(uyari)}</p>` : ""}</div><button data-a="cbasla">Kartlarımı dağıt</button>`,
+  coyun: () => { const h = cokHakem(); return ust(`<b>Tur ${S.tur}, puanın ${S.p}</b>`) + `<div class="durumust">${durumHtml(cokDurum())}</div>` + (h === S.i ? `<div class="panel orta"><b>Bu turun hakemi sensin.</b><p>Durumu yüksek sesle oku. Herkes telefonunu ortaya koyunca çevirt ve en komiğini seç.</p></div>` : `<p class="orta">Hakem ${h} numara. En komik kartını seç.</p><div class="el">${S.el.map(k => kartHtml(k, `data-a="bak" data-v="${k}"`)).join("")}</div>${araDugme()}`) + imza() + `<button class="${h === S.i ? "" : "iki"}" data-a="csonra">Tur bitti, sonraki tur</button>`; },
+  catildi: () => "",
+};
+const perde = () => {
+  if (S.e === "catildi") return `<div class="perde tam">${S.acik ? kartHtml(S.at, 'data-a="cbitti"', "", true) : arkaHtml('data-a="cac"')}<p>${S.acik ? "Tur bitince karta dokun." : "Telefonu ortaya koy, hakem deyince dokun."}</p>${imza()}</div>`;
+  if (!secili) return "";
+  if (secili.tur === "cik") return `<div class="perde"><div class="panel orta"><h2>Oyundan çıkılsın mı?</h2><p>Oyun kaydedilir, ana ekrandan devam edebilirsin.</p><button data-a="cikevet">Çık</button><button class="iki" data-a="kapat">Oyuna dön</button></div></div>`;
+  if (secili.tur === "kazandi") return `<div class="perde"><div class="panel orta"><h2>Hakem seni mi seçti?</h2><button data-a="cp" data-v="1">Evet, puan benim</button><button class="iki" data-a="cp" data-v="0">Hayır</button></div></div>`;
+  if (secili.tur === "ara") return `<div class="perde ara"><form class="sat" id="gara"><input type="text" id="gq" maxlength="50" value="${esc(secili.q)}" placeholder="Search GIPHY" aria-label="GIPHY'de ara" autocomplete="off"><button class="kucuk">Ara</button></form>${secili.m ? `<p class="orta" role="status">${esc(secili.m)}</p>` : ""}<div class="el">${secili.l.map(k => kartHtml(k, `data-a="bak" data-v="${esc(k)}"`)).join("")}</div>${imza()}<button class="iki" data-a="kapat">Elime dön</button></div>`;
+  return `<div class="perde">${kartHtml(secili.k, "", "", true)}<button data-a="${secili.a}">${secili.y}</button><button class="iki" data-a="kapat">Geri</button></div>`;
+};
+const oyunda = () => S.o || S.kod;
+const ciz = () => {
+  app.innerHTML = E[S.e](); $("#ust").innerHTML = perde();
+  if (oyunda()) { kayit = S; yaz("kk-oyun", S); }
+};
+const git = e => { S.e = e; uyari = ""; secili = null; ciz(); scrollTo(0, 0); };
+const kartId = v => /^\d+$/.test(v) ? +v : v;
+let kilit; const uyanik = () => { if (!document.hidden) navigator.wakeLock?.request("screen").then(k => kilit = k).catch(() => {}); };
+
+// oyun başlamadan GIPHY kartlarını getir; gelmezse çizimli kartlarla başlar
+let mesgul = false;
+const bekle = async () => { if (!gAcik()) return; mesgul = true; $("#ust").innerHTML = `<div class="perde" role="status"><h2>GIPHY kartları geliyor</h2></div>`; try { await havuzDoldur(); } catch (e) { $("#ust").innerHTML = `<div class="perde orta" role="status"><h2>GIPHY kartları gelmedi</h2><p>${esc(e.message)} Çizimli kartlarla başlıyoruz.</p></div>`; await new Promise(r => setTimeout(r, 2200)); } mesgul = false; };
+const A = {
+  git: v => git(v), devam: () => { S = kayit; secili = null; ciz(); uyanik(); gifGeri(); havuzDoldur().catch(() => {}); },
+  kapat: () => { secili = secili?.geri || null; ciz(); },
+  cik: () => { if (oyunda()) { secili = { tur: "cik" }; ciz(); } else { S = { e: "ana" }; git("ana"); } },
+  cikevet: () => { if (S.e === "elde") S.e = "sira"; yaz("kk-oyun", S); kayit = S; S = { e: "ana" }; git("ana"); },
+  isil: v => { isimler.splice(v, 1); yaz("kk-isim", isimler); uyari = ""; ciz(); },
+  hedef: v => { hedef = Math.min(15, Math.max(1, hedef + +v)); yaz("kk-hedef", hedef); ciz(); },
+  basla: async () => { if (mesgul) return; if (S.o) isimler = S.o.map(o => o.ad); await bekle(); basla(); uyanik(); git("tur"); },
+  ara: () => { secili = { tur: "ara", q: "", l: [], m: "Durumu anlatan bir şey yaz: şaşkın, kaçış, uykulu..." }; ciz(); $("#gq").focus(); },
+  gmod: v => { G.mod = v; yaz("kk-giphy", G); ciz(); },
+  bak: v => { const geri = secili?.tur === "ara" ? secili : null; secili = S.kod ? { k: kartId(v), a: "cat", y: "Bu kartı ortaya koy" } : { k: kartId(v), a: "at", y: "Masaya at" }; secili.geri = geri; ciz(); },
+  at: () => {
+    const i = S.kalan.shift(), o = S.o[i]; o.el = o.el.filter(k => k !== secili.k); S.masa.push({ o: i, k: secili.k, a: 0 });
+    if (!S.kalan.length) S.masa = karis(S.masa); git(S.kalan.length ? "sira" : "masa");
+  },
+  masak: v => {
+    const m = S.masa[v];
+    if (!m.a) { m.a = 1; ciz(); document.querySelectorAll(".masa .k").forEach(k => k.style.animation = "none"); }
+    else { secili = { k: m.k, a: "sec", y: "Bu turun en komiği bu", i: +v }; if (!S.masa.every(x => x.a)) secili.a = "kapat", secili.y = "Tamam, diğerlerini çevir"; ciz(); }
+  },
+  sec: () => { S.kz = secili.i; S.o[S.masa[S.kz].o].p++; git("kazan"); },
+  "tur+": () => { S.h = (S.h + 1) % S.o.length; yeniTur(); git("tur"); },
+  fsil: async v => { try { await dbIs("readwrite", s => s.delete(v)); foto = foto.filter(f => f.id !== v); } catch { uyari = "Silinemedi."; } ciz(); },
+  fn: v => { F.n = Math.min(12, Math.max(3, F.n + +v)); F.i = Math.min(F.i, F.n); ciz(); },
+  fi: v => { F.i = Math.min(F.n, Math.max(1, F.i + +v)); ciz(); },
+  cbasla: async () => {
+    const kod = F.code.trim().toLocaleLowerCase("tr").replace(/ı/g, "i"); if (!kod) { uyari = "Önce ortak kodu yaz."; return ciz(); }
+    if (mesgul) return; await bekle();
+    S = { e: "coyun", kod, n: F.n, i: F.i, tur: 1, p: 0, c: 0, el: [] }; cokDoldur(); uyanik(); git("coyun");
+  },
+  cat: () => { S.at = secili.k; S.el = S.el.filter(k => k !== S.at); S.acik = 0; git("catildi"); },
+  cac: () => { S.acik = 1; ciz(); }, cbitti: () => { S.e = "coyun"; secili = { tur: "kazandi" }; ciz(); },
+  cp: v => { S.p += +v; A.csonra(); },
+  csonra: () => { S.tur++; cokDoldur(); git("coyun"); },
+};
+addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && !b.disabled) A[b.dataset.a](b.dataset.v); });
+addEventListener("submit", async e => {
+  e.preventDefault();
+  if (e.target.id === "gform") {
+    G.key = $("#gkey").value.trim(); yaz("kk-giphy", G); if (G.mod === "kapali") G.mod = "hareketli"; uyari = G.key ? "Deneniyor..." : "Anahtar silindi."; ciz();
+    if (G.key) { try { await havuzDoldur(); if (!havuz.length) await giphy("/trending", { limit: 1 }); uyari = "Bağlandı, GIPHY kartları hazır."; } catch (h) { uyari = h.message; } if (S.e === "giphy") ciz(); }
+    return yaz("kk-giphy", G);
+  }
+  if (e.target.id === "gara") {
+    const a = secili; a.q = $("#gq").value.trim(); if (!a.q) return; $("#gq").blur(); a.l = []; a.m = "Aranıyor..."; ciz();
+    try { a.l = await giphy("/search", { q: a.q, limit: 24, lang: "tr" }); a.m = a.l.length ? "" : "Bir şey çıkmadı, başka bir kelime dene."; } catch (h) { a.m = h.message; }
+    if (secili === a) ciz(); return;
+  } const ad = $("#ad").value.trim();
+  if (!ad) return; uyari = isimler.length >= 12 ? "En fazla 12 kişi oynayabilir." : isimler.includes(ad) ? "Bu isim zaten var." : "";
+  if (!uyari) { isimler.push(ad); yaz("kk-isim", isimler); } ciz(); $("#ad").focus();
+});
+addEventListener("input", e => { if (e.target.id === "kod") F.code = e.target.value; });
+addEventListener("change", async e => {
+  if (e.target.dataset.f) {
+    const f = foto.find(x => x.id === e.target.dataset.f), kart = e.target.previousElementSibling; f.t = e.target.value.trim(); kart.outerHTML = kartHtml(f.id);
+    try { await dbIs("readwrite", s => s.put(f)); } catch { uyari = "Söz kaydedilemedi."; ciz(); } return;
+  }
+  if (e.target.id !== "dosya") return; const t = "", ds = [...e.target.files]; uyari = "";
+  for (const d of ds) try {
+    const u = URL.createObjectURL(d), im = new Image(); im.src = u; await im.decode();
+    const c = document.createElement("canvas"), o = Math.min(1, 900 / Math.max(im.width, im.height)); c.width = im.width * o; c.height = im.height * o;
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+    const f = { id: "f" + Date.now() + Math.random().toString(36).slice(2, 6), t, src: c.toDataURL("image/jpeg", .8) };
+    await dbIs("readwrite", s => s.put(f)); foto.push(f);
+  } catch { uyari = "Bir fotoğraf eklenemedi."; }
+  ciz();
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && oyunda()) uyanik(); });
+ciz();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script></body></html>
