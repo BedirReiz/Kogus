@@ -204,9 +204,9 @@ const odaAc = async (kod, H) => {
   const ozet = new Uint8Array(await crypto.subtle.digest("SHA-256", kd)), ham = await crypto.subtle.importKey("raw", kd, "PBKDF2", false, ["deriveKey"]);
   const anahtar = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode("masa"), iterations: 150000 }, ham, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
   const oda = C.oda = { konu: "koguskart/" + [...ozet.slice(0, 12)].map(b => b.toString(16).padStart(2, "0")).join(""), anahtar }, gorulen = new Set();
-  Object.assign(C, { kod, H, V: null, gif: {}, bekleyen: null, son: 0, bas: Date.now() }); S = { e: "canli" };
+  Object.assign(C, { kod, H, V: null, gif: {}, bekleyen: null, son: 0, bas: Date.now(), vardi: false }); S = { e: "canli" };
   C.bag = SUNUCU.map(u => { const b = mqtt.connect(u, { clientId: "kk" + rast(16), clean: true, reconnectPeriod: 2500, connectTimeout: 9000, keepalive: 20 });
-    b.on("connect", () => { b.subscribe(`${oda.konu}/${H ? "h" : "m"}`); tik(); }); b.on("error", () => {});
+    b.on("connect", () => { C.vardi = true; b.subscribe(`${oda.konu}/${H ? "h" : "m"}`); tik(); }); b.on("error", () => {});
     b.on("message", async (k, p) => { try {
       const iv = p.slice(0, 12), ad = iv.join(); if (gorulen.has(ad)) return; gorulen.add(ad); if (gorulen.size > 400) gorulen.delete(gorulen.values().next().value);
       const m = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, oda.anahtar, p.slice(12)))); if (C.oda !== oda) return;
@@ -271,7 +271,7 @@ const canliEkran = () => {
   const V = C.V, bas = ust(`<b>Oda ${esc(C.kod)}</b>`);
   if (!V) return bas + `<div class="ic orta"><h2>${bagliMi() ? "Masa aranıyor" : "Bağlanıyor"}</h2><p>${Date.now() - C.bas > 14000 ? bagliMi() ? "Bu kodla açık bir masa bulunamadı. Kodu ve odayı kuran telefonun açık olduğunu kontrol et." : "Bağlantı kurulamadı. İnterneti kontrol et." : "Birkaç saniye sürebilir."}</p></div>`;
   const ben = V.o.find(o => o.id === C.ben), H = C.H, bitti = V.bitti.includes(C.ben) || C.bekleyen, bek = V.o.filter(o => o.var && !V.bitti.includes(o.id)).map(o => esc(o.ad));
-  const kopuk = !bagliMi() ? "İnternet koptu, yeniden bağlanılıyor." : !H && Date.now() - C.son > 11000 ? "Masadan ses gelmiyor. Odayı kuran telefonun ekranı açık mı?" : "";
+  const kopuk = !bagliMi() ? C.vardi ? "İnternet koptu, yeniden bağlanılıyor." : Date.now() - C.bas > 14000 ? "Bağlantı kurulamadı. İnterneti kontrol et." : "Bağlanıyor..." : !H && Date.now() - C.son > 11000 ? "Masadan ses gelmiyor. Odayı kuran telefonun ekranı açık mı?" : "";
   const not = kopuk ? `<div class="panel orta" role="status"><b>${kopuk}</b></div>` : "", bekle = bek.length ? `<p class="orta">Beklenen: ${bek.join(", ")}</p>` : "";
   const puan = `<div class="panel">${[...V.o].sort((a, b) => b.p - a.p).map(x => `<div class="puan"><div class="sat"><span>${esc(x.ad)}${x.var ? "" : " (koptu)"}</span><b>${+x.p}</b></div><i style="width:${Math.min(100, Math.max(2, 100 * x.p / V.hedef))}%"></i></div>`).join("")}</div>`;
   if (V.faz === "lobi") return bas + not + `<div class="orta"><p>Arkadaşların bu kodu yazsın</p><div class="odakod">${esc(C.kod)}</div></div><button class="iki" data-a="davet">Davet linkini gönder</button>
