@@ -1,4 +1,4 @@
-// Komik sesler. Hepsi burada hesapla üretilir: hazır kayıt yok, internet gerekmez.
+// Komik sesler. Önce hesapla üretilen yedekler, sonda Wikimedia Commons'tan gelen gerçek kayıtlar.
 const HZ = 24000;
 const SES = (() => {
   const T = 2 * Math.PI, bos = s => new Float32Array(s * HZ | 0), gur = () => Math.random() * 2 - 1;
@@ -42,3 +42,28 @@ const SES = (() => {
   ].map(([ad, uret]) => ({ ad, uret: () => { const x = uret(); let m = 1e-6; for (const v of x) m = Math.max(m, Math.abs(v)); for (let i = 0; i < x.length; i++) x[i] = Math.tanh(1.7 * x[i] / m) * .8; return x; } }));
 })();
 const sesNo = ad => SES.findIndex(s => s.ad === ad);
+// Gerçek kayıtlar: serbest lisanslı, ilk açılışta indirilip telefonda saklanır. İnmediyse hesapla üretilen ses çalar.
+// [ad, adres, dosya, kaydeden, lisans, başlangıç sn, süre sn, yedek ses]
+const KAYIT = [
+  ["Pırt", "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/cf/Fart.ogg/Fart.ogg.mp3", "Fart.ogg", "El Charpi", "CC BY-SA 4.0", 0, 2, "Pırt"],
+  ["Geğirti", "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/54/Burp.ogg/Burp.ogg.mp3", "Burp.ogg", "ezwa", "Kamu malı", 0, 2, "Geğirti"],
+  ["Boing", "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ee/Boing_raw.ogg/Boing_raw.ogg.mp3", "Boing raw.ogg", "cfork", "CC BY 4.0", 0, 2, "Boing"],
+  ["Hüsran", "https://upload.wikimedia.org/wikipedia/commons/transcoded/3/35/Sad_Trombone-Joe_Lamb-665429450.ogg/Sad_Trombone-Joe_Lamb-665429450.ogg.mp3", "Sad Trombone-Joe Lamb-665429450.ogg", "Joe Lamb", "CC BY 3.0", 0, 4.3, "Hüsran"],
+  ["Ba dum tıs", "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0c/Kevin_MacLeod_assorted_rimshots_-_Kdum-keesh.wav/Kevin_MacLeod_assorted_rimshots_-_Kdum-keesh.wav.mp3", "Kevin MacLeod assorted rimshots - Kdum-keesh.wav", "Kevin MacLeod", "CC BY 3.0", 0, 3, "Ba dum tıs"],
+  ["Miyav", "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/62/Meow.ogg/Meow.ogg.mp3", "Meow.ogg", "Dcrosby", "CC BY-SA 3.0", 0, 1, "Miyav"],
+  ["Horoz", "https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c5/Small_rooster_crowing.ogg/Small_rooster_crowing.ogg.mp3", "Small rooster crowing.ogg", "alys", "Kamu malı", 0, 3.5, "Horoz"],
+  ["Alkış", "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/6d/277021_sandermotions_applause-2.wav/277021_sandermotions_applause-2.wav.mp3", "277021 sandermotions applause-2.wav", "Sandermotions", "CC0", 0, 4, "Alkış"],
+  ["Uzun pırt", "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d1/Flatulence.wav/Flatulence.wav.mp3", "Flatulence.wav", "JohnSumisu", "CC BY-SA 3.0", 0, 3.5, "Pırt"],
+  ["Kahkaha", "https://upload.wikimedia.org/wikipedia/commons/transcoded/6/69/Laugh.wav/Laugh.wav.mp3", "Laugh.wav", "Abduhlamidala", "CC BY-SA 4.0", 0, 1.5, "Kötü kahkaha"],
+  ["Toplu gülme", "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/af/Menschen-Lachen.ogg/Menschen-Lachen.ogg.mp3", "Menschen-Lachen.ogg", "Geckomove", "CC BY-SA 4.0", 0, 4.8, "Cin kahkahası"],
+  ["Kıkırdama", "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d8/Giggling.ogg/Giggling.ogg.mp3", "Giggling.ogg", "Jeuwre", "CC BY-SA 4.0", 0, 4, "Cin kahkahası"],
+  ["Çığlık", "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d9/Wilhelm_Scream.ogg/Wilhelm_Scream.ogg.mp3", "Wilhelm Scream.ogg", "Sheb Wooley (muhtemelen)", "CC0", 0, 1.7, "Faaah"],
+  ["Aaah", "https://upload.wikimedia.org/wikipedia/commons/3/32/UncleSigmund_-_ahhh_%28cc0%29_%28freesound%29.mp3", "UncleSigmund - ahhh (cc0) (freesound).mp3", "UncleSigmund", "CC0", 0, 2.7, "Faaah"],
+  ["Keçi çığlığı", "https://upload.wikimedia.org/wikipedia/commons/transcoded/f/f8/Ch%C3%A8vre_Angora_cri.ogg/Ch%C3%A8vre_Angora_cri.ogg.mp3", "Chèvre Angora cri.ogg", "Pitchpanther", "CC BY-SA 4.0", 0, 1.6, "Faaah"],
+  ["Eşek", "https://upload.wikimedia.org/wikipedia/commons/transcoded/2/25/157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav/157763_felix-blume_a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav.mp3", "157763 felix-blume a-donkey-is-braying-in-his-enclosure-in-south-of-france.wav", "felix-blume", "CC0", 0, 5, "Horoz"],
+  ["Sırtlan", "https://upload.wikimedia.org/wikipedia/commons/transcoded/d/de/Giggling_call_of_a_spotted_hyena_%28Crocuta_crocuta%29_-_1472-6785-10-9-S4.oga/Giggling_call_of_a_spotted_hyena_%28Crocuta_crocuta%29_-_1472-6785-10-9-S4.oga.mp3", "Giggling call of a spotted hyena (Crocuta crocuta) - 1472-6785-10-9-S4.oga", "Mathevon N. ve ark.", "CC BY 2.0", 0, 1.1, "Cin kahkahası"],
+  ["Kaz sürüsü", "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/15/Screaming_geese.ogg/Screaming_geese.ogg.mp3", "Screaming geese.ogg", "Filo gèn'", "CC BY-SA 4.0", 0, 4, "Korna"],
+  ["Yaşasın", "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/1b/Clapping_hurray_%28cropped%29.oga/Clapping_hurray_%28cropped%29.oga.mp3", "Clapping hurray (cropped).oga", "Starlite", "Kamu malı", 0, 4, "Alkış"],
+];
+// yeni adlar sona eklenir ki eski sürümlü telefonlarla ses numaraları karışmasın
+KAYIT.forEach(([ad, url, , , , bas, sur, yedek]) => { let s = SES[sesNo(ad)]; if (!s) SES.push(s = { ad, uret: SES[sesNo(yedek)].uret }); s.kayit = { url, bas, sur }; });
