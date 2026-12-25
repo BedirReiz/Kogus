@@ -497,6 +497,10 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) retur
 const davetli = () => { const k = kodDuzelt(location.hash.slice(1)); if (k.length !== 5 || C.oda) return; history.replaceState(null, "", location.pathname); C.yaz = k; S = { e: "oda" }; ciz(); };
 addEventListener("hashchange", davetli);
 ciz(); davetli();
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  const vardi = !!navigator.serviceWorker.controller; // yeni sürüm inince ana ekrandaysa kendini yeniler
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (vardi && S.e === "ana" && !secili) location.reload(); });
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
 }
 </script></body></html>
